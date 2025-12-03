@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  isActive      Boolean   @default(true)
+  jobApplications JobApplication[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model JobApplication {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company       String
+  position      String
+  description   String?
+  status        Status    @default(Applied)
+  appliedDate   DateTime?
+  interviewDate DateTime?
+  offerDate     DateTime?
+  rejectionDate DateTime?
+  notes         String?
+  resumeUrl     String?
+  aiScore       Float?
+  aiFeedback    String?
+  source        String?
+  salary        String?
+  location      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("job_applications")
+}
+
+enum Status {
+  Applied
+  Interviewing
+  Technical
+  Offer
+  Rejected
+  Accepted
+  Withdrawn
+}
